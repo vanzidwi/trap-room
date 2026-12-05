@@ -1,0 +1,15 @@
+node_modules/
+.pnp
+.pnp.js
+dist/
+shared/dist/
+backend/dist/
+frontend/dist/
+.env
+.env.local
+.env.production
+frontend/.env
+backend/.env
+npm-debug.log*
+.DS_Store
+Thumbs.db
