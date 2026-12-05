@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>TRAP ROOM — 1 Survivor vs 5 Trappers</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- SCREEN 1: MAIN MENU -->
+      <section id="screen-menu" class="screen active">
+        <div class="card menu-card">
+          <div class="badge">1 SURVIVOR • 5 TRAPPERS • 1 TREASURE</div>
+          <h1 class="game-title">TRAP ROOM</h1>
+          <p class="subtitle">Bertahan hidup di arena jebakan atau jebak sang Streamer!</p>
+
+          <div class="form-group">
+            <label for="input-player-name">Nama Pemain</label>
+            <input
+              id="input-player-name"
+              type="text"
+              maxlength="16"
+              placeholder="Masukkan namamu (2-16 huruf)"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-play-streamer" class="btn btn-primary">
+              🎥 Play as Streamer (Create Room)
+            </button>
+
+            <div class="divider"><span>ATAU GABUNG SEBAGAI VIEWER</span></div>
+
+            <div class="join-row">
+              <input
+                id="input-room-code"
+                type="text"
+                maxlength="6"
+                placeholder="KODE ROOM"
+                class="code-input"
+                autocomplete="off"
+              />
+              <button id="btn-join-viewer" class="btn btn-secondary">
+                🎯 Join as Viewer
+              </button>
+            </div>
+          </div>
+
+          <div class="footer-links">
+            <button id="btn-how-to-play" class="btn btn-ghost">Cara Bermain</button>
+            <span id="server-status" class="status-pill">Mengecek server...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: STREAMER LOBBY -->
+      <section id="screen-streamer-lobby" class="screen">
+        <div class="lobby-layout">
+          <div class="card lobby-main">
+            <div class="lobby-header">
+              <div>
+                <span class="role-tag streamer">STREAMER HOST</span>
+                <h2>Lobby Persiapan</h2>
+              </div>
+              <div class="room-code-box" id="copy-room-code" title="Klik untuk menyalin">
+                <span>KODE ROOM</span>
+                <strong id="display-streamer-code">------</strong>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h3>1. Pilih Karakter (Kosmetik)</h3>
+              <div class="grid-3" id="character-selector">
+                <button class="select-card active" data-char="rookie">
+                  <span class="emoji">🧢</span>
+                  <strong>Rookie</strong>
+                  <small>Petualang Berani</small>
+                </button>
+                <button class="select-card" data-char="speedy">
+                  <span class="emoji">⚡</span>
+                  <strong>Speedy</strong>
+                  <small>Pelari Lincah</small>
+                </button>
+                <button class="select-card" data-char="tanky">
+                  <span class="emoji">🛡️</span>
+                  <strong>Tanky</strong>
+                  <small>Berbaju Zirah</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h3>2. Pilih Senjata Utama</h3>
+              <div class="grid-2" id="weapon-selector">
+                <button class="select-card active" data-weapon="sword">
+                  <span class="emoji">⚔️</span>
+                  <strong>Pedang</strong>
+                  <small>25 DMG • Jarak 2m • Tanpa Peluru</small>
+                </button>
+                <button class="select-card" data-weapon="pistol">
+                  <span class="emoji">🔫</span>
+                  <strong>Pistol</strong>
+                  <small>20 DMG • Jarak 15m • 12 Peluru</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h3>3. Roda Kekalahan (3 - 12 Hukuman)</h3>
+              <div class="wheel-input-row">
+                <input
+                  id="input-wheel-item"
+                  type="text"
+                  maxlength="48"
+                  placeholder="Tambah hukuman lucu & aman..."
+                />
+                <button id="btn-add-wheel" class="btn btn-secondary">+ Tambah</button>
+              </div>
+              <ul id="wheel-items-list" class="wheel-list"></ul>
+            </div>
+          </div>
+
+          <div class="card lobby-sidebar">
+            <h3>Pemain Terhubung (<span id="streamer-player-count">1</span>/6)</h3>
+            <ul id="streamer-player-list" class="player-list"></ul>
+
+            <div class="sidebar-footer">
+              <button id="btn-start-match" class="btn btn-primary btn-block">
+                🚀 Mulai Pertandingan
+              </button>
+              <button id="btn-leave-streamer" class="btn btn-danger-outline btn-block">
+                Tutup Room
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: VIEWER LOBBY -->
+      <section id="screen-viewer-lobby" class="screen">
+        <div class="card viewer-lobby-card">
+          <div class="lobby-header">
+            <div>
+              <span class="role-tag viewer">VIEWER TRAPPER</span>
+              <h2>Menunggu Streamer</h2>
+            </div>
+            <div class="room-code-box">
+              <span>ROOM</span>
+              <strong id="display-viewer-code">------</strong>
+            </div>
+          </div>
+
+          <div class="info-banner">
+            Bersiaplah! Saat pertandingan dimulai, kamu memiliki waktu <strong>60 detik</strong> untuk memasang maksimal <strong>3 Jebakan</strong> & <strong>2 Monster</strong> bersama viewer lainnya.
+          </div>
+
+          <h3>Daftar Pemain (<span id="viewer-player-count">1</span>/6)</h3>
+          <ul id="viewer-player-list" class="player-list"></ul>
+
+          <div class="viewer-actions">
+            <button id="btn-toggle-ready" class="btn btn-primary">
+              ✅ Tandai Siap
+            </button>
+            <button id="btn-leave-viewer" class="btn btn-danger-outline">
+              Keluar Room
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: ACTIVE MATCH PLACEHOLDER -->
+      <section id="screen-match-active" class="screen">
+        <div class="card match-status-card">
+          <div class="badge" id="active-phase-badge">FASE PERSIAPAN (PREP)</div>
+          <h2>Pertandingan Aktif!</h2>
+          <p id="active-role-info">Memuat tampilan...</p>
+          <div class="timer-display" id="active-timer-display">60s</div>
+          <p class="hint-text">
+            Sinkronisasi State Multiplayer Phase 1 Berhasil. Arena 3D & Tactical Mode akan diaktifkan pada Phase 2 & 3.
+          </p>
+          <button id="btn-back-to-lobby" class="btn btn-secondary hidden">
+            Kembali ke Lobby (Host)
+          </button>
+        </div>
+      </section>
+
+      <!-- MODAL: HOW TO PLAY -->
+      <div id="modal-howto" class="modal hidden">
+        <div class="card modal-card">
+          <h2>Cara Bermain TRAP ROOM</h2>
+          <p><strong>🎥 Streamer (1 Pemain):</strong> Jelajahi ruangan 32m x 20m, kalahkan monster dengan Pedang atau Pistol, hindari jebakan, dan temukan harta karun sebelum waktu habis!</p>
+          <p><strong>🎯 Viewer (Hingga 5 Pemain):</strong> Lihat arena dari atas secara real-time, pasang hingga 3 jebakan dan 2 monster bersama-sama dalam 60 detik persiapan untuk menggagalkan Streamer.</p>
+          <button id="btn-close-howto" class="btn btn-primary btn-block">Mengerti</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
